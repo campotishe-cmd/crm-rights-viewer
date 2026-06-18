@@ -1,0 +1,1427 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Сравнение ролей CRM</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --bg: #f6f8fc;
+        --card: #ffffff;
+        --text: #0f172a;
+        --muted: #475569;
+        --line: #dbe2ee;
+        --accent: #2563eb;
+        --accent-soft: #dbeafe;
+        --ok-bg: #dcfce7;
+        --ok-text: #166534;
+        --warn-bg: #fee2e2;
+        --warn-text: #991b1b;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        font-family: Inter, Arial, sans-serif;
+        background: var(--bg);
+        color: var(--text);
+      }
+
+      .page {
+        max-width: 1700px;
+        margin: 0 auto;
+        padding: 20px;
+      }
+
+      h1 {
+        margin: 0 0 8px;
+        font-size: 24px;
+      }
+
+      .subtitle {
+        margin: 0 0 18px;
+        color: var(--muted);
+      }
+
+      .panel {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        padding: 14px;
+        margin-bottom: 14px;
+      }
+
+      .controls {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        align-items: center;
+      }
+
+      .controls input[type="text"] {
+        min-width: 280px;
+        flex: 1 1 320px;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 10px 12px;
+        background: #fff;
+        color: var(--text);
+      }
+
+      button {
+        border: 1px solid #1d4ed8;
+        background: var(--accent);
+        color: #fff;
+        border-radius: 10px;
+        padding: 10px 14px;
+        cursor: pointer;
+        font-weight: 600;
+      }
+
+      button.secondary {
+        border-color: var(--line);
+        background: #fff;
+        color: var(--text);
+      }
+
+      .flag {
+        display: inline-flex;
+        gap: 8px;
+        align-items: center;
+        border: 1px solid var(--line);
+        background: #fff;
+        border-radius: 10px;
+        padding: 9px 11px;
+      }
+
+      .role-toolbar {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        align-items: center;
+        margin-bottom: 10px;
+      }
+
+      .role-toolbar input[type="text"] {
+        min-width: 260px;
+        flex: 1 1 280px;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 9px 10px;
+      }
+
+      .hidden-file-input {
+        display: none;
+      }
+
+      .role-summary {
+        font-size: 12px;
+        color: var(--muted);
+        margin-bottom: 8px;
+      }
+
+      .roles-list {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+        gap: 8px;
+        max-height: 310px;
+        overflow: auto;
+        padding: 2px;
+      }
+
+      .role-item {
+        display: flex;
+        align-items: flex-start;
+        gap: 8px;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 8px;
+        background: #fff;
+      }
+
+      .role-item input[type="checkbox"] {
+        margin-top: 3px;
+      }
+
+      .role-name {
+        font-size: 13px;
+        font-weight: 600;
+      }
+
+      .role-meta {
+        margin-top: 2px;
+        color: var(--muted);
+        font-size: 11px;
+      }
+
+      .role-tags {
+        margin-top: 4px;
+        display: flex;
+        gap: 6px;
+        flex-wrap: wrap;
+      }
+
+      .role-tag {
+        background: #e0e7ff;
+        color: #1e40af;
+        border-radius: 999px;
+        padding: 1px 7px;
+        font-size: 10px;
+        font-weight: 700;
+      }
+
+      .status {
+        margin: 10px 0 0;
+        color: var(--muted);
+      }
+
+      .status.error {
+        color: #b91c1c;
+      }
+
+      .stats {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+        gap: 10px;
+      }
+
+      .stat {
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 10px 12px;
+        background: #fff;
+      }
+
+      .stat .name {
+        color: var(--muted);
+        font-size: 12px;
+      }
+
+      .stat .value {
+        font-size: 18px;
+        font-weight: 700;
+        margin-top: 3px;
+      }
+
+      .table-wrap {
+        overflow: auto;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        background: #fff;
+      }
+
+      table {
+        border-collapse: separate;
+        border-spacing: 0;
+        min-width: 1180px;
+        width: 100%;
+      }
+
+      thead th {
+        position: sticky;
+        top: 0;
+        z-index: 2;
+        background: #f1f5f9;
+        border-bottom: 1px solid var(--line);
+        text-align: left;
+        font-size: 13px;
+        padding: 10px 10px;
+        white-space: nowrap;
+      }
+
+      tbody td {
+        padding: 8px 10px;
+        border-bottom: 1px solid #edf2f7;
+        vertical-align: top;
+        font-size: 12px;
+        line-height: 1.35;
+      }
+
+      tbody tr:hover {
+        background: #f8fbff;
+      }
+
+      tbody tr.diff-row {
+        background: var(--accent-soft);
+      }
+
+      td.right-id {
+        min-width: 340px;
+      }
+
+      .right-name {
+        font-weight: 600;
+      }
+
+      .right-code {
+        margin-top: 2px;
+        color: #64748b;
+        font-family: Consolas, Menlo, Monaco, monospace;
+        font-size: 11px;
+        white-space: nowrap;
+      }
+
+      .badge {
+        display: inline-block;
+        border-radius: 999px;
+        padding: 2px 8px;
+        font-size: 11px;
+        font-weight: 700;
+      }
+
+      .badge.diff {
+        background: #fef3c7;
+        color: #92400e;
+      }
+
+      .badge.same {
+        background: #e2e8f0;
+        color: #334155;
+      }
+
+      .cell {
+        display: inline-block;
+        border-radius: 8px;
+        padding: 4px 6px;
+        max-width: 360px;
+      }
+
+      .cell.active {
+        background: var(--ok-bg);
+        color: var(--ok-text);
+      }
+
+      .cell.blocked {
+        background: var(--warn-bg);
+        color: var(--warn-text);
+      }
+
+      .cell.empty {
+        background: #e2e8f0;
+        color: #475569;
+      }
+
+      .cell-single {
+        white-space: nowrap;
+      }
+
+      .cell-list {
+        margin: 0;
+        padding-left: 16px;
+      }
+
+      .cell-list li {
+        margin: 0 0 2px;
+      }
+
+      .cell-list li:last-child {
+        margin-bottom: 0;
+      }
+
+      .legend {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 10px;
+      }
+
+      tr.process-row td {
+        background: #eef2ff;
+        border-bottom: 1px solid #cbd5e1;
+        padding: 6px 8px;
+      }
+
+      .process-toggle {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        border: 0;
+        background: transparent;
+        color: var(--text);
+        font: inherit;
+        cursor: pointer;
+        padding: 4px 6px;
+        text-align: left;
+      }
+
+      .process-caret {
+        width: 16px;
+        text-align: center;
+        font-size: 12px;
+        color: #1e3a8a;
+      }
+
+      .process-name {
+        font-weight: 700;
+      }
+
+      .process-meta {
+        color: var(--muted);
+        font-size: 12px;
+        margin-left: auto;
+        white-space: nowrap;
+      }
+
+      .process-empty {
+        color: var(--muted);
+        font-style: italic;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="page">
+      <h1>Сравнение ролей CRM</h1>
+      <p class="subtitle">
+        Загрузи экспорт `saved_resource.html`: страница соберет аналитику по всем ролям
+        и позволит выбрать любые роли для сравнения.
+      </p>
+
+      <section class="panel">
+        <div class="role-toolbar">
+          <button id="pickFileBtn" type="button">Загрузить saved_resource.html</button>
+          <input id="fileInput" class="hidden-file-input" type="file" accept=".html,text/html" />
+          <input
+            id="roleSearchInput"
+            type="text"
+            placeholder="Поиск роли по названию или id"
+          />
+          <button id="selectVisibleBtn" type="button" class="secondary">
+            Выбрать видимые в файле
+          </button>
+          <button id="selectSalesBtn" type="button" class="secondary">
+            Только Sales онлайн
+          </button>
+          <button id="selectAllBtn" type="button" class="secondary">Выбрать все</button>
+          <button id="clearRolesBtn" type="button" class="secondary">Снять все</button>
+        </div>
+        <p id="status" class="status">Выбери `saved_resource.html` для автозагрузки анализа.</p>
+        <div id="roleSummary" class="role-summary">Роли не загружены.</div>
+        <div id="rolesList" class="roles-list"></div>
+      </section>
+
+      <section class="panel">
+        <div id="stats" class="stats"></div>
+        <div class="legend">
+          <span class="cell active">активное право</span>
+          <span class="cell blocked">только запрет / нет доступа</span>
+          <span class="cell empty">нет значения</span>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="controls">
+          <input
+            id="searchInput"
+            type="text"
+            placeholder="Поиск по названию процесса или значению"
+          />
+          <label class="flag">
+            <input id="showProcessesWithoutAccess" type="checkbox" />
+            Показать процессы без доступа
+          </label>
+          <label class="flag">
+            <input id="onlyDiff" type="checkbox" />
+            Только различия
+          </label>
+          <label class="flag">
+            <input id="hideBlockedOnly" type="checkbox" checked />
+            Скрыть только заблокированные
+          </label>
+          <button id="expandAllProcessesBtn" type="button" class="secondary">
+            Развернуть все процессы
+          </button>
+          <button id="collapseAllProcessesBtn" type="button" class="secondary">
+            Свернуть все процессы
+          </button>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr id="headerRow">
+                <th>Процесс / право</th>
+                <th>Различие</th>
+              </tr>
+            </thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <script>
+      const BLOCK_VALUES = new Set(["0", "BLOCKED", ""]);
+      const FULL_SCOPE_CODES = new Set([
+        "OPEN",
+        "ALL",
+        "SUBDEPARTMENTS",
+        "DEPARTMENT",
+        "SELF",
+        "TEAM",
+        "SUBTEAMS"
+      ]);
+      const DEFAULT_COMPARE_LIMIT = 8;
+      const NON_ACCESS_RIGHT_TITLES = new Set([
+        "разрешить свой вид карточки",
+        "просмотр суммы на стадиях канбана",
+        "перемещение на стадию"
+      ]);
+      const CACHE_DB_NAME = "crm-rights-cache";
+      const CACHE_STORE_NAME = "files";
+      const CACHE_KEY = "saved_resource_html";
+
+      const state = {
+        allRoles: [],
+        roles: [],
+        rows: [],
+        rightMeta: new Map(),
+        processOrder: new Map(),
+        visibleRoleIds: new Set(),
+        selectedRoleIds: new Set(),
+        expandedProcesses: new Set()
+      };
+
+      const statusEl = document.getElementById("status");
+      const pickFileBtn = document.getElementById("pickFileBtn");
+      const fileInput = document.getElementById("fileInput");
+      const searchInput = document.getElementById("searchInput");
+      const showProcessesWithoutAccessInput = document.getElementById(
+        "showProcessesWithoutAccess"
+      );
+      const onlyDiffInput = document.getElementById("onlyDiff");
+      const hideBlockedOnlyInput = document.getElementById("hideBlockedOnly");
+      const expandAllProcessesBtn = document.getElementById("expandAllProcessesBtn");
+      const collapseAllProcessesBtn = document.getElementById("collapseAllProcessesBtn");
+      const rowsEl = document.getElementById("rows");
+      const statsEl = document.getElementById("stats");
+      const headerRowEl = document.getElementById("headerRow");
+      const roleSearchInput = document.getElementById("roleSearchInput");
+      const roleSummaryEl = document.getElementById("roleSummary");
+      const rolesListEl = document.getElementById("rolesList");
+      const selectVisibleBtn = document.getElementById("selectVisibleBtn");
+      const selectSalesBtn = document.getElementById("selectSalesBtn");
+      const selectAllBtn = document.getElementById("selectAllBtn");
+      const clearRolesBtn = document.getElementById("clearRolesBtn");
+
+      pickFileBtn.addEventListener("click", () => {
+        fileInput.click();
+      });
+
+      fileInput.addEventListener("change", async () => {
+        try {
+          const file = fileInput.files && fileInput.files[0];
+          if (!file) {
+            return;
+          }
+          setStatus(`Загружаю: ${file.name}...`);
+          const text = await file.text();
+          await buildFromHtml(text);
+          await saveHtmlToCache(text);
+        } catch (error) {
+          setStatus(`Ошибка чтения файла: ${error.message}`, true);
+        } finally {
+          fileInput.value = "";
+        }
+      });
+
+      searchInput.addEventListener("input", renderRows);
+      showProcessesWithoutAccessInput.addEventListener("change", renderRows);
+      onlyDiffInput.addEventListener("change", renderRows);
+      hideBlockedOnlyInput.addEventListener("change", renderRows);
+
+      expandAllProcessesBtn.addEventListener("click", () => {
+        for (const processName of getVisibleProcessNames()) {
+          state.expandedProcesses.add(processName);
+        }
+        renderRows();
+      });
+
+      collapseAllProcessesBtn.addEventListener("click", () => {
+        state.expandedProcesses.clear();
+        renderRows();
+      });
+
+      rowsEl.addEventListener("click", (event) => {
+        const target = event.target;
+        if (!(target instanceof HTMLElement)) {
+          return;
+        }
+        const button = target.closest("[data-process-toggle]");
+        if (!button) {
+          return;
+        }
+        const processName = button.getAttribute("data-process-name");
+        if (!processName) {
+          return;
+        }
+        const decodedProcessName = decodeURIComponent(processName);
+        if (state.expandedProcesses.has(decodedProcessName)) {
+          state.expandedProcesses.delete(decodedProcessName);
+        } else {
+          state.expandedProcesses.add(decodedProcessName);
+        }
+        renderRows();
+      });
+
+      roleSearchInput.addEventListener("input", renderRoleSelector);
+      rolesListEl.addEventListener("change", (event) => {
+        const target = event.target;
+        if (!(target instanceof HTMLInputElement)) {
+          return;
+        }
+        if (!target.dataset.roleId) {
+          return;
+        }
+        const roleId = Number(target.dataset.roleId);
+        if (target.checked) {
+          state.selectedRoleIds.add(roleId);
+        } else {
+          state.selectedRoleIds.delete(roleId);
+        }
+        rebuildComparison();
+        renderRoleSelector();
+      });
+
+      selectAllBtn.addEventListener("click", () => {
+        selectRoleIds(state.allRoles.map((role) => role.id), "Выбраны все роли.");
+      });
+
+      clearRolesBtn.addEventListener("click", () => {
+        selectRoleIds([], "Выбор ролей очищен.");
+      });
+
+      selectVisibleBtn.addEventListener("click", () => {
+        const visibleIds = state.allRoles
+          .filter((role) => state.visibleRoleIds.has(role.id))
+          .map((role) => role.id);
+        if (visibleIds.length) {
+          selectRoleIds(visibleIds, "Выбраны роли, которые были видимы в файле.");
+          return;
+        }
+        const fallback = state.allRoles
+          .slice(0, DEFAULT_COMPARE_LIMIT)
+          .map((role) => role.id);
+        selectRoleIds(fallback, "В файле нет видимых ролей, выбраны первые роли.");
+      });
+
+      selectSalesBtn.addEventListener("click", () => {
+        const salesIds = state.allRoles
+          .filter(
+            (role) =>
+              role.title.startsWith("Sales онлайн") &&
+              !role.title.includes("Ведущий")
+          )
+          .map((role) => role.id);
+        if (!salesIds.length) {
+          setStatus("Роли Sales онлайн не найдены.", true);
+          return;
+        }
+        selectRoleIds(salesIds, "Выбраны роли Sales онлайн.");
+      });
+
+      function setStatus(message, isError = false) {
+        statusEl.textContent = message;
+        statusEl.classList.toggle("error", Boolean(isError));
+      }
+
+      async function autoLoadOnStart() {
+        setStatus("Автозагрузка ролей...");
+        try {
+          const text = await fetchProjectHtml();
+          await buildFromHtml(text);
+          await saveHtmlToCache(text);
+          return;
+        } catch (error) {
+          // Continue to cache fallback.
+        }
+
+        try {
+          const cached = await readHtmlFromCache();
+          if (cached) {
+            setStatus("Файл недоступен напрямую, загружаю данные из локального кэша...");
+            await buildFromHtml(cached);
+            return;
+          }
+        } catch (error) {
+          // Show picker hint below.
+        }
+
+        setStatus(
+          "Автозагрузка не удалась. Нажми «Загрузить saved_resource.html» и выбери файл.",
+          true
+        );
+      }
+
+      async function fetchProjectHtml() {
+        const response = await fetch("./Права доступа_files/saved_resource.html", {
+          cache: "no-store"
+        });
+        if (!response.ok) {
+          throw new Error(`HTTP ${response.status}`);
+        }
+        return await response.text();
+      }
+
+      async function openCacheDb() {
+        return await new Promise((resolve, reject) => {
+          const request = indexedDB.open(CACHE_DB_NAME, 1);
+          request.onupgradeneeded = () => {
+            const db = request.result;
+            if (!db.objectStoreNames.contains(CACHE_STORE_NAME)) {
+              db.createObjectStore(CACHE_STORE_NAME);
+            }
+          };
+          request.onsuccess = () => resolve(request.result);
+          request.onerror = () => reject(request.error);
+        });
+      }
+
+      async function saveHtmlToCache(html) {
+        try {
+          const db = await openCacheDb();
+          await new Promise((resolve, reject) => {
+            const tx = db.transaction(CACHE_STORE_NAME, "readwrite");
+            tx.oncomplete = () => resolve();
+            tx.onerror = () => reject(tx.error);
+            tx.objectStore(CACHE_STORE_NAME).put(html, CACHE_KEY);
+          });
+          db.close();
+        } catch (error) {
+          // Cache is optional; ignore persistence failures.
+        }
+      }
+
+      async function readHtmlFromCache() {
+        const db = await openCacheDb();
+        const result = await new Promise((resolve, reject) => {
+          const tx = db.transaction(CACHE_STORE_NAME, "readonly");
+          const request = tx.objectStore(CACHE_STORE_NAME).get(CACHE_KEY);
+          request.onsuccess = () => resolve(request.result || "");
+          request.onerror = () => reject(request.error);
+        });
+        db.close();
+        return result;
+      }
+
+      function tick() {
+        return new Promise((resolve) => setTimeout(resolve, 0));
+      }
+
+      async function buildFromHtml(html) {
+        try {
+          setStatus("Этап 1/4: извлекаю структуру AccessRightsOption...");
+          await tick();
+          const parsed = parseAccessRightsOption(html);
+
+          setStatus("Этап 2/4: строю справочник прав и русских значений...");
+          await tick();
+          state.rightMeta = buildRightsMeta(parsed);
+          state.processOrder = buildProcessOrder(parsed);
+
+          setStatus("Этап 3/4: собираю роли и считаю базовую аналитику...");
+          await tick();
+          const roleData = extractAllRoles(parsed, state.rightMeta);
+          state.allRoles = roleData.roles;
+          state.visibleRoleIds = roleData.visibleRoleIds;
+          state.selectedRoleIds = new Set(roleData.defaultSelectedIds);
+
+          renderRoleSelector();
+
+          setStatus("Этап 4/4: считаю сравнение выбранных ролей...");
+          await tick();
+          rebuildComparison();
+        } catch (error) {
+          setStatus(`Ошибка обработки файла: ${error.message}`, true);
+        }
+      }
+
+      function selectRoleIds(ids, statusMessage) {
+        state.selectedRoleIds = new Set(ids.map((id) => Number(id)));
+        renderRoleSelector();
+        rebuildComparison();
+        if (statusMessage) {
+          setStatus(statusMessage);
+        }
+      }
+
+      function parseAccessRightsOption(html) {
+        const startToken = "const AccessRightsOption = ";
+        const endToken = "const AccessRights =";
+        const start = html.indexOf(startToken);
+        if (start === -1) {
+          throw new Error(
+            "Не найден блок AccessRightsOption. Проверь, что выбран правильный saved_resource.html."
+          );
+        }
+
+        const jsonStart = start + startToken.length;
+        const end = html.indexOf(endToken, jsonStart);
+        if (end === -1) {
+          throw new Error(
+            "Не найден конец блока AccessRightsOption. Проверь целостность файла."
+          );
+        }
+
+        let jsonText = html.slice(jsonStart, end).trim();
+        if (jsonText.endsWith(";")) {
+          jsonText = jsonText.slice(0, -1).trim();
+        }
+
+        return JSON.parse(jsonText);
+      }
+
+      function buildRightsMeta(accessRightsOption) {
+        const allRightsById = new Map();
+        const sections = accessRightsOption.accessRights || [];
+
+        for (const section of sections) {
+          for (const right of section.rights || []) {
+            if (right && right.id) {
+              allRightsById.set(right.id, right);
+            }
+          }
+        }
+
+        const rightMeta = new Map();
+        for (const section of sections) {
+          const sectionTitle = section.sectionTitle || section.sectionCode || "";
+          const sectionSubTitle = section.sectionSubTitle || "";
+          const sectionCode = section.sectionCode || "";
+
+          for (const right of section.rights || []) {
+            if (!right || !right.id) {
+              continue;
+            }
+
+            const valueLabels = new Map();
+            for (const variable of right.variables || []) {
+              const id = String(
+                typeof variable.id === "undefined" || variable.id === null
+                  ? ""
+                  : variable.id
+              );
+              valueLabels.set(id, variable.title || id);
+            }
+
+            const groupTitle = right.group
+              ? allRightsById.get(right.group)?.title || ""
+              : "";
+
+            rightMeta.set(right.id, {
+              sectionTitle,
+              sectionSubTitle,
+              sectionCode,
+              title: right.title || right.id,
+              subtitle: right.subtitle || "",
+              groupId: right.group || "",
+              groupTitle,
+              type: right.type || "",
+              valueLabels
+            });
+          }
+        }
+
+        return rightMeta;
+      }
+
+      function buildProcessOrder(accessRightsOption) {
+        const order = new Map();
+        const sections = accessRightsOption.accessRights || [];
+        let index = 0;
+        for (const section of sections) {
+          const processName = buildSectionLabel(
+            section.sectionTitle || section.sectionCode || "",
+            section.sectionSubTitle || ""
+          );
+          if (!processName) {
+            continue;
+          }
+          if (!order.has(processName)) {
+            order.set(processName, index);
+            index += 1;
+          }
+        }
+        return order;
+      }
+
+      function extractAllRoles(accessRightsOption, rightMetaMap) {
+        const visibleConfig = accessRightsOption.sortConfigForAllUserGroups || {};
+        const visibleRoleIds = new Set(
+          Object.keys(visibleConfig)
+            .map((id) => Number(id))
+            .filter((id) => Number.isFinite(id))
+        );
+
+        const visibleOrder = new Map(
+          Object.entries(visibleConfig).map(([roleId, order]) => [
+            Number(roleId),
+            Number(order)
+          ])
+        );
+
+        const roles = (accessRightsOption.userGroups || [])
+          .filter((group) => typeof group.title === "string")
+          .map((group) => {
+            const rightsMap = groupRightsToMap(group.accessRights || []);
+            const stats = computeRoleStats(rightsMap, rightMetaMap);
+            return {
+              id: Number(group.id),
+              title: group.title,
+              rightsMap,
+              stats
+            };
+          })
+          .sort((a, b) => {
+            const aVisible = visibleOrder.has(a.id);
+            const bVisible = visibleOrder.has(b.id);
+            if (aVisible && bVisible) {
+              return visibleOrder.get(a.id) - visibleOrder.get(b.id);
+            }
+            if (aVisible !== bVisible) {
+              return aVisible ? -1 : 1;
+            }
+            return a.title.localeCompare(b.title, "ru");
+          });
+
+        const visibleRoleSelection = roles
+          .filter((role) => visibleRoleIds.has(role.id))
+          .map((role) => role.id);
+
+        const defaultSelectedIds = visibleRoleSelection.length
+          ? visibleRoleSelection
+          : roles.slice(0, DEFAULT_COMPARE_LIMIT).map((role) => role.id);
+
+        return {
+          roles,
+          visibleRoleIds,
+          defaultSelectedIds
+        };
+      }
+
+      function computeRoleStats(rightsMap, rightMetaMap) {
+        let active = 0;
+        let blocked = 0;
+        for (const [rightId, values] of rightsMap.entries()) {
+          const rightMeta = rightMetaMap.get(rightId);
+          const normalized = Array.from(values).map((value) =>
+            normalizeValueCode(value, rightMeta)
+          );
+          const blockedOnly =
+            normalized.length > 0 && normalized.every((value) => isBlockedValue(value));
+          if (blockedOnly) {
+            blocked += 1;
+          } else {
+            active += 1;
+          }
+        }
+        return {
+          total: rightsMap.size,
+          active,
+          blocked
+        };
+      }
+
+      function groupRightsToMap(items) {
+        const map = new Map();
+        for (const item of items) {
+          if (!map.has(item.id)) {
+            map.set(item.id, new Set());
+          }
+          map.get(item.id).add(String(item.value));
+        }
+        return map;
+      }
+
+      function renderRoleSelector() {
+        const query = roleSearchInput.value.trim().toLowerCase();
+        const filteredRoles = state.allRoles.filter((role) => {
+          if (!query) {
+            return true;
+          }
+          return (
+            role.title.toLowerCase().includes(query) || String(role.id).includes(query)
+          );
+        });
+
+        roleSummaryEl.textContent = [
+          `Выбрано: ${state.selectedRoleIds.size} из ${state.allRoles.length}`,
+          `Видимых в файле: ${state.visibleRoleIds.size}`
+        ].join(" | ");
+
+        if (!filteredRoles.length) {
+          rolesListEl.innerHTML = '<div class="role-summary">Роли не найдены.</div>';
+          return;
+        }
+
+        rolesListEl.innerHTML = filteredRoles
+          .map((role) => {
+            const checked = state.selectedRoleIds.has(role.id) ? "checked" : "";
+            return `<label class="role-item">
+              <input type="checkbox" data-role-id="${role.id}" ${checked} />
+              <div>
+                <div class="role-name">${escapeHtml(role.title)}</div>
+              </div>
+            </label>`;
+          })
+          .join("");
+      }
+
+      function rebuildComparison() {
+        const selectedRoles = state.allRoles.filter((role) =>
+          state.selectedRoleIds.has(role.id)
+        );
+        state.roles = selectedRoles;
+
+        if (!selectedRoles.length) {
+          state.rows = [];
+          renderHeader();
+          renderStats();
+          renderRows();
+          setStatus("Роли для сравнения не выбраны.");
+          return;
+        }
+
+        state.rows = buildDiffRows(selectedRoles, state.rightMeta);
+        const existingProcesses = new Set(state.rows.map((row) => row.processName));
+        state.expandedProcesses = new Set(
+          Array.from(state.expandedProcesses).filter((name) => existingProcesses.has(name))
+        );
+        renderHeader();
+        renderStats();
+        renderRows();
+        setStatus(
+          `Готово. Ролей в файле: ${state.allRoles.length}, выбрано: ${selectedRoles.length}, прав в сравнении: ${state.rows.length}.`
+        );
+      }
+
+      function buildDiffRows(roles, rightMetaMap) {
+        const rights = new Set(rightMetaMap.keys());
+        for (const role of roles) {
+          for (const rightId of role.rightsMap.keys()) {
+            rights.add(rightId);
+          }
+        }
+
+        const rows = [];
+        const sortedRightIds = Array.from(rights).sort();
+        for (const rightId of sortedRightIds) {
+          const rightMeta = rightMetaMap.get(rightId);
+          const nonAccessRight = isNonAccessRight(rightMeta);
+          const processName = getProcessName(rightMeta);
+          const rightName = getRightName(rightId, rightMeta);
+          const fullDisplayName = getFullDisplayName(rightId, rightMeta);
+          const cells = roles.map((role) => {
+            const set = role.rightsMap.get(rightId) || new Set();
+            const values = Array.from(set).sort();
+            const normalizedCodes = Array.from(
+              new Set(values.map((value) => normalizeValueCode(value, rightMeta)))
+            ).sort();
+            const displayValues = toDisplayValues(normalizedCodes, rightMeta);
+            const text = displayValues.join(", ");
+            const rawText = values.join(", ");
+            const blockedOnly =
+              normalizedCodes.length > 0 &&
+              normalizedCodes.every((value) => isBlockedValue(value));
+            const active =
+              normalizedCodes.length > 0 &&
+              normalizedCodes.some((value) => !isBlockedValue(value));
+            const meaningfulActive = active && !nonAccessRight;
+            return {
+              values,
+              normalizedCodes,
+              displayValues,
+              text,
+              rawText,
+              blockedOnly,
+              active,
+              meaningfulActive
+            };
+          });
+
+          const signatures = cells.map((cell) => cell.normalizedCodes.join("|"));
+          const allSame = new Set(signatures).size <= 1;
+          const allBlockedOrEmpty = cells.every(
+            (cell) => cell.values.length === 0 || cell.blockedOnly
+          );
+
+          rows.push({
+            rightId,
+            processName,
+            rightName,
+            fullDisplayName,
+            cells,
+            differs: !allSame,
+            allBlockedOrEmpty,
+            hasAnyActive: cells.some((cell) => cell.active),
+            hasMeaningfulActive: cells.some((cell) => cell.meaningfulActive),
+            searchText: [
+              processName,
+              rightName,
+              fullDisplayName,
+              ...cells.map((cell) => cell.text),
+              ...cells.map((cell) => cell.rawText)
+            ]
+              .join(" ")
+              .toLowerCase()
+          });
+        }
+
+        return rows;
+      }
+
+      function renderHeader() {
+        while (headerRowEl.children.length > 2) {
+          headerRowEl.removeChild(headerRowEl.lastElementChild);
+        }
+        for (const role of state.roles) {
+          const th = document.createElement("th");
+          th.textContent = `${role.title} (#${role.id})`;
+          headerRowEl.appendChild(th);
+        }
+      }
+
+      function renderStats() {
+        const total = state.rows.length;
+        const diffCount = state.rows.filter((row) => row.differs).length;
+        const blockedOnlyCount = state.rows.filter((row) => row.allBlockedOrEmpty).length;
+
+        const cards = [
+          cardHtml("Ролей в файле", String(state.allRoles.length)),
+          cardHtml("Выбрано ролей", String(state.roles.length)),
+          cardHtml("Видимых в исходном экране", String(state.visibleRoleIds.size)),
+          cardHtml("Уникальных прав (строк)", String(total)),
+          cardHtml("Строк с различиями", String(diffCount)),
+          cardHtml("Полностью заблокированных", String(blockedOnlyCount))
+        ];
+
+        statsEl.innerHTML = cards.join("");
+      }
+
+      function cardHtml(name, value) {
+        return `<div class="stat"><div class="name">${escapeHtml(
+          name
+        )}</div><div class="value">${escapeHtml(value)}</div></div>`;
+      }
+
+      function getRenderedProcessEntries() {
+        const query = searchInput.value.trim().toLowerCase();
+        const onlyDiff = onlyDiffInput.checked;
+        const hideBlockedOnly = hideBlockedOnlyInput.checked;
+        const showProcessesWithoutAccess = showProcessesWithoutAccessInput.checked;
+
+        const rowsAfterFlags = state.rows.filter((row) => {
+          if (onlyDiff && !row.differs) {
+            return false;
+          }
+          if (hideBlockedOnly && row.allBlockedOrEmpty) {
+            return false;
+          }
+          return true;
+        });
+
+        const matchedRows = query
+          ? rowsAfterFlags.filter((row) => row.searchText.includes(query))
+          : rowsAfterFlags;
+
+        const allRowsByProcess = new Map();
+        for (const row of state.rows) {
+          const list = allRowsByProcess.get(row.processName) || [];
+          list.push(row);
+          allRowsByProcess.set(row.processName, list);
+        }
+
+        const matchedRowsByProcess = new Map();
+        for (const row of matchedRows) {
+          const list = matchedRowsByProcess.get(row.processName) || [];
+          list.push(row);
+          matchedRowsByProcess.set(row.processName, list);
+        }
+
+        const processNames = Array.from(allRowsByProcess.keys()).sort((a, b) =>
+          compareProcessNames(a, b)
+        );
+
+        const entries = [];
+        for (const processName of processNames) {
+          const allRows = allRowsByProcess.get(processName) || [];
+          const visibleRows = matchedRowsByProcess.get(processName) || [];
+          const hasAnyAccess = allRows.some((row) => row.hasMeaningfulActive);
+          const processMatchesQuery = query
+            ? processName.toLowerCase().includes(query)
+            : true;
+
+          if (!showProcessesWithoutAccess && !hasAnyAccess) {
+            continue;
+          }
+          if (query && visibleRows.length === 0 && !processMatchesQuery) {
+            continue;
+          }
+
+          entries.push({
+            processName,
+            allRows,
+            visibleRows,
+            hasAnyAccess
+          });
+        }
+
+        return entries;
+      }
+
+      function compareProcessNames(a, b) {
+        const aIndex = state.processOrder.has(a) ? state.processOrder.get(a) : Number.MAX_SAFE_INTEGER;
+        const bIndex = state.processOrder.has(b) ? state.processOrder.get(b) : Number.MAX_SAFE_INTEGER;
+        if (aIndex !== bIndex) {
+          return aIndex - bIndex;
+        }
+        return a.localeCompare(b, "ru");
+      }
+
+      function getVisibleProcessNames() {
+        return getRenderedProcessEntries().map((entry) => entry.processName);
+      }
+
+      function renderRows() {
+        const entries = getRenderedProcessEntries();
+        const colspan = Math.max(3, state.roles.length + 2);
+
+        if (!entries.length) {
+          rowsEl.innerHTML = `<tr><td colspan="${colspan}">Ничего не найдено.</td></tr>`;
+          return;
+        }
+
+        const html = entries
+          .map((entry) => {
+            const expanded = state.expandedProcesses.has(entry.processName);
+            const processHeader = `<tr class="process-row">
+              <td colspan="${colspan}">
+                <button class="process-toggle" data-process-toggle="1" data-process-name="${encodeURIComponent(
+                  entry.processName
+                )}" type="button">
+                  <span class="process-caret">${expanded ? "▼" : "▶"}</span>
+                  <span class="process-name">${escapeHtml(entry.processName)}</span>
+                  <span class="process-meta">показано прав: ${entry.visibleRows.length}/${
+              entry.allRows.length
+            } | доступ: ${entry.hasAnyAccess ? "есть" : "нет"}</span>
+                </button>
+              </td>
+            </tr>`;
+
+            if (!expanded) {
+              return processHeader;
+            }
+
+            if (!entry.visibleRows.length) {
+              return (
+                processHeader +
+                `<tr><td class="process-empty" colspan="${colspan}">В этой группе нет прав, подходящих под текущие фильтры.</td></tr>`
+              );
+            }
+
+            const rightsRows = entry.visibleRows
+              .map((row) => {
+                const diffBadge = row.differs
+                  ? '<span class="badge diff">различается</span>'
+                  : '<span class="badge same">одинаково</span>';
+                const cellsHtml = row.cells
+                  .map((cell) => `<td>${cellHtml(cell)}</td>`)
+                  .join("");
+                return `<tr class="${row.differs ? "diff-row" : ""}">
+                  <td class="right-id">
+                    <div class="right-name">${escapeHtml(row.rightName)}</div>
+                  </td>
+                  <td>${diffBadge}</td>
+                  ${cellsHtml}
+                </tr>`;
+              })
+              .join("");
+
+            return processHeader + rightsRows;
+          })
+          .join("");
+
+        rowsEl.innerHTML = html;
+      }
+
+      function cellHtml(cell) {
+        if (!cell.values.length) {
+          return '<div class="cell empty">—</div>';
+        }
+        const multiple = Array.isArray(cell.displayValues) && cell.displayValues.length > 1;
+        const content = multiple
+          ? `<ul class="cell-list">${cell.displayValues
+              .map((item) => `<li>${escapeHtml(item)}</li>`)
+              .join("")}</ul>`
+          : `<span class="cell-single">${escapeHtml(cell.text)}</span>`;
+        if (cell.blockedOnly) {
+          return `<div class="cell blocked" title="${escapeHtml(cell.rawText)}">${content}</div>`;
+        }
+        return `<div class="cell active" title="${escapeHtml(cell.rawText)}">${content}</div>`;
+      }
+
+      function isBlockedValue(value) {
+        return BLOCK_VALUES.has(String(value));
+      }
+
+      function normalizeValueCode(value, rightMeta) {
+        const raw = String(value);
+        const labels = rightMeta ? rightMeta.valueLabels : null;
+
+        if (!labels) {
+          return raw;
+        }
+
+        if (raw === "1" && !labels.has("1") && labels.has("X")) {
+          return "X";
+        }
+        if (raw === "0" && !labels.has("0") && labels.has("")) {
+          return "";
+        }
+        if (raw === "" && !labels.has("") && labels.has("0")) {
+          return "0";
+        }
+
+        return raw;
+      }
+
+      function toDisplayValue(code, rightMeta) {
+        const value = String(code);
+        const labels = rightMeta ? rightMeta.valueLabels : null;
+
+        if (labels && labels.has(value)) {
+          return String(labels.get(value)).replace(/\s+/g, " ").trim();
+        }
+
+        const fallbackMap = {
+          "0": "Нет доступа",
+          "": "Нет доступа",
+          "1": "Разрешить",
+          X: "Разрешить",
+          SELF: "Свои",
+          DEPARTMENT: "Своего отдела",
+          SUBDEPARTMENTS: "Подотделов отдела",
+          TEAM: "Своих команд",
+          SUBTEAMS: "Своих команд и команд в подчинении",
+          OPEN: "Все открытые",
+          ALL: "Всех сотрудников",
+          ANY: "В любую",
+          BLOCKED: "Не разрешать",
+          INHERIT: "Наследует"
+        };
+
+        return String(fallbackMap[value] || value).replace(/\s+/g, " ").trim();
+      }
+
+      function normalizeText(value) {
+        return String(value || "")
+          .replace(/\s+/g, " ")
+          .trim()
+          .toLowerCase();
+      }
+
+      function isNonAccessRight(rightMeta) {
+        if (!rightMeta) {
+          return false;
+        }
+        const title = normalizeText(rightMeta.title);
+        const groupTitle = normalizeText(rightMeta.groupTitle);
+        return (
+          NON_ACCESS_RIGHT_TITLES.has(title) || NON_ACCESS_RIGHT_TITLES.has(groupTitle)
+        );
+      }
+
+      function toDisplayValues(codes, rightMeta) {
+        const uniqueCodes = Array.from(new Set(codes.map((value) => String(value))));
+        if (isExactFullScopeSet(uniqueCodes)) {
+          return ["Все"];
+        }
+        return Array.from(new Set(uniqueCodes.map((code) => toDisplayValue(code, rightMeta)))).sort(
+          (a, b) => a.localeCompare(b, "ru")
+        );
+      }
+
+      function isExactFullScopeSet(codes) {
+        if (codes.length !== FULL_SCOPE_CODES.size) {
+          return false;
+        }
+        const codeSet = new Set(codes);
+        for (const requiredCode of FULL_SCOPE_CODES) {
+          if (!codeSet.has(requiredCode)) {
+            return false;
+          }
+        }
+        return true;
+      }
+
+      function getProcessName(rightMeta) {
+        if (!rightMeta) {
+          return "Прочее";
+        }
+        const sectionLabel = buildSectionLabel(
+          rightMeta.sectionTitle,
+          rightMeta.sectionSubTitle
+        );
+        return sectionLabel || "Прочее";
+      }
+
+      function getRightName(rightId, rightMeta) {
+        if (!rightMeta) {
+          return rightId;
+        }
+        const parts = [];
+        if (
+          rightMeta.groupTitle &&
+          rightMeta.groupTitle !== rightMeta.title &&
+          !parts.includes(rightMeta.groupTitle)
+        ) {
+          parts.push(rightMeta.groupTitle);
+        }
+        if (rightMeta.title) {
+          parts.push(rightMeta.title);
+        }
+
+        const text = parts.filter(Boolean).join(" -> ");
+        return text || rightId;
+      }
+
+      function getFullDisplayName(rightId, rightMeta) {
+        const processName = getProcessName(rightMeta);
+        const rightName = getRightName(rightId, rightMeta);
+        if (processName && rightName) {
+          return `${processName} -> ${rightName}`;
+        }
+        return rightName || processName || rightId;
+      }
+
+      function buildSectionLabel(sectionTitle, sectionSubTitle) {
+        const title = String(sectionTitle || "").trim();
+        const subtitle = String(sectionSubTitle || "").trim();
+        if (!title) {
+          return subtitle;
+        }
+        if (!subtitle || subtitle === title) {
+          return title;
+        }
+        return `${title}: ${subtitle}`;
+      }
+
+      function escapeHtml(value) {
+        return String(value)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#039;");
+      }
+
+      void autoLoadOnStart();
+    </script>
+  </body>
+</html>
